@@ -38,7 +38,7 @@ app.get('/api/filters', (req, res) => {
 // Получить всех сотрудников
 app.get('/api/employees', (req, res) => {
     const query = `
-        SELECT first_name, last_name, patronymic, birth_date, passport_number,
+        SELECT Employee.id, first_name, last_name, patronymic, birth_date, passport_number,
         passport_series, phone, email, address, salary, hire_date, is_active,
         Position.name AS position, Department.name AS department,
             CASE WHEN is_active = 1 THEN 'Работает' ELSE 'Уволен' END AS status
@@ -60,7 +60,7 @@ app.get('/api/employees/:id', (req, res) => {
     const { id } = req.params;
 
     const query = `
-        SELECT first_name, last_name, patronymic, birth_date, passport_number,
+        SELECT Employee.id, first_name, last_name, patronymic, birth_date, passport_number,
         passport_series, phone, email, address, salary, hire_date, is_active,
         Position.name AS position, Department.name AS department,
             CASE WHEN is_active = 1 THEN 'Работает' ELSE 'Уволен' END AS status
@@ -93,11 +93,11 @@ app.post('/api/employees', (req, res) => {
         INSERT INTO Employee 
         (last_name, first_name, patronymic, birth_date, passport_number, passport_series, 
         phone, email, address, salary, hire_date, id_position)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
         (SELECT id FROM Position WHERE name = ?));`;
     const params = [
         last_name, first_name, patronymic, birth_date, passport_number, 
-        passport_series, phone, email, address, salary, hire_date, position,
+        passport_series, phone, email, address, salary, hire_date, position
     ];
 
     db.run(query, params, function(err) {

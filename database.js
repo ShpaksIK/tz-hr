@@ -23,6 +23,7 @@ function initializeDatabase() {
             console.log('База данных инициализирована');
         }
     });
+
 }
 
 module.exports = db;

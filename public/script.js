@@ -1,24 +1,27 @@
-var EMPLOYEES;
+var EMPLOYEES, currentEditingId;
+const modalTitleElement = document.getElementById('modalTitle');
+const modalButtonElement = document.getElementById('modalButton');
 
-// Открытие / закрытие модального окна для добавления сотрудника
+// Открытие / закрытие модального окна для добавления / редактирования сотрудника
 const employeeModalBlock = document.getElementById('employeeModal');
 let isOpenEmployeeModal = false;
 
-function switchEmployeeModal() {
+function switchEmployeeModal(type) {
+    if (type === 'edit') {
+        modalTitleElement.textContent = 'Редактировать сотрудника';
+        modalButtonElement.textContent = 'Сохранить';
+    } else {
+        modalTitleElement.textContent = 'Добавить сотрудника';
+        modalButtonElement.textContent = 'Добавить сотрудника';
+    }
+
     if (isOpenEmployeeModal) {
         employeeModalBlock.style.display = 'none';
     } else {
         employeeModalBlock.style.display = 'block';
     }
-    isOpenEmployeeModal = !isOpenEmployeeModal;
-}
 
-// Закрытие модального окна при клике вне его
-window.onclick = function(event) {
-    const modal = document.getElementById('employeeModal');
-    if (event.target === modal) {
-        switchEmployeeModal();
-    }
+    isOpenEmployeeModal = !isOpenEmployeeModal;
 }
 
 window.onload = function() {
@@ -43,21 +46,27 @@ async function loadFilters() {
         const response = await fetch('/api/filters');
         const filters = await response.json();
         
-        const departmentSelect = document.getElementById('departmentFilter');
-        const positionSelect = document.getElementById('positionFilter');
+        const departmentSelectElement = document.getElementById('departmentFilter');
+        const positionSelectElement = document.getElementById('positionFilter');
+        const positionSetElement = document.getElementById('positionSet');
 
         filters.departments.forEach(d => {
             const option = document.createElement('option');
             option.value = d;
             option.textContent = d;
-            departmentSelect.appendChild(option);
+            departmentSelectElement.appendChild(option);
         });
 
         filters.positions.forEach(p => {
-            const option = document.createElement('option');
-            option.value = p;
-            option.textContent = p;
-            positionSelect.appendChild(option);
+            const option1 = document.createElement('option');
+            option1.value = p;
+            option1.textContent = p;
+            positionSelectElement.appendChild(option1);
+            
+            const option2 = document.createElement('option');
+            option2.value = p;
+            option2.textContent = p;
+            positionSetElement.appendChild(option2);
         });
     } catch (error) {
         console.error('Ошибка при загрузке фильтров:', error);
@@ -86,12 +95,10 @@ function displayEmployees(employees) {
                 ${employee.status}
             </td>
             <td class="table_actions">
-                <button class="btn" onclick="editEmployee(${employee.id})" 
-                    ${!employee.is_active ? 'disabled' : ''}>
+                <button class="btn ${!employee.is_active ? 'disabled' : ''}" onclick="editEmployee(${employee.id})">
                     Редактировать
                 </button>
-                <button class="btn btn-danger" onclick="dismissEmployee(${employee.id})" 
-                    ${!employee.is_active ? 'disabled' : ''}>
+                <button class="btn btn-danger ${!employee.is_active ? 'disabled' : ''}" onclick="dismissEmployee(${employee.id})">
                     Уволить
                 </button>
             </td>
@@ -101,11 +108,93 @@ function displayEmployees(employees) {
     });
 }
 
-function editEmployee(employeeId) {
+async function editEmployee(employeeId) {
+    try {
+        const response = await fetch(`/api/employees/${employeeId}`);
+        const employee = await response.json();
 
+        currentEditingId = employeeId;
+    
+        document.getElementById('lastName').value = employee.last_name;
+        document.getElementById('firstName').value = employee.first_name;
+        document.getElementById('patronymic').value = employee.patronymic;
+        document.getElementById('birthDate').value = employee.birth_date;
+        document.getElementById('passport_series').value = employee.passport_series;
+        document.getElementById('passport_number').value = employee.passport_number;
+        document.getElementById('phone').value = employee.phone;
+        document.getElementById('email').value = employee.email;
+        document.getElementById('address').value = employee.address;
+        document.getElementById('positionSet').value = employee.position;
+        document.getElementById('salary').value = employee.salary;
+        document.getElementById('hireDate').value = employee.hire_date;
+
+        switchEmployeeModal(type='edit');
+    } catch (error) {
+        console.error('Ошибка загрузки данных сотрудника:', error);
+        alert('Ошибка загрузки данных');
+    }
 }
 
-function dismissEmployee(employeeId) {
+async function saveEmployee(event) {
+    event.preventDefault();
+
+    const employeeData = {
+        last_name: document.getElementById('lastName').value,
+        first_name: document.getElementById('firstName').value,
+        patronymic: document.getElementById('patronymic').value,
+        birth_date: document.getElementById('birthDate').value,
+        passport_series: parseInt(document.getElementById('passport_series').value),
+        passport_number: parseInt(document.getElementById('passport_number').value),
+        phone: document.getElementById('phone').value,
+        email: document.getElementById('email').value,
+        address: document.getElementById('address').value,
+        position: document.getElementById('positionSet').value,
+        salary: parseFloat(document.getElementById('salary').value),
+        hire_date: document.getElementById('hireDate').value
+    };
+
+    try {
+        const url = currentEditingId ? 
+            `/api/employees/${currentEditingId}` : 
+            '/api/employees';
+        const method = currentEditingId ? 'PUT' : 'POST';
+
+        const response = await fetch(url, {
+            method: method,
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(employeeData)
+        });
+
+        if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.error);
+        }
+
+        switchEmployeeModal();
+        loadEmployees();
+    } catch (error) {
+        console.error('Ошибка при сохранении:', error);
+        alert(`Ошибка: ${error.message}`);
+    }
+}
+
+async function dismissEmployee(employeeId) {
+    try {
+        const response = await fetch(`/api/employees/${employeeId}/dismiss`, {
+            method: 'PUT'
+        });
+
+        if (!response.ok) {
+            throw new Error('Ошибка увольнения сотрудника');
+        }
+
+        loadEmployees();
+    } catch (error) {
+        console.error('Ошибка увольнения:', error);
+        alert('Ошибка увольнения сотрудника');
+    }
 
 }
 

@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS Employee (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     last_name TEXT NOT NULL,
     first_name TEXT NOT NULL,
-    patronymic TEXT NOT NULL,
+    patronymic TEXT,
     birth_date TEXT NOT NULL,
     passport_number INT NOT NULL,
     passport_series INT NOT NULL,
