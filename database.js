@@ -23,14 +23,6 @@ function initializeDatabase() {
             console.log('База данных инициализирована');
         }
     });
-
-    // db.exec(fs.readFileSync(path.join(__dirname, '/sql/insertTest.sql'), 'utf8'), (err) => {
-    //     if (err) {
-    //         console.error('Ошибка заполнения БД:', err);
-    //     } else {
-    //         console.log('База данных заполнена');
-    //     }
-    // });
 }
 
 module.exports = db;
