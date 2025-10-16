@@ -1,3 +1,5 @@
+var EMPLOYEES;
+
 // Открытие / закрытие модального окна для добавления сотрудника
 const employeeModalBlock = document.getElementById('employeeModal');
 let isOpenEmployeeModal = false;
@@ -28,6 +30,7 @@ async function loadEmployees() {
     try {
         const response = await fetch(`/api/employees`);
         const employees = await response.json();
+        EMPLOYEES = employees;
         displayEmployees(employees);
     } catch (error) {
         console.error('Ошибка при загрузке сотрудников:', error);
@@ -104,4 +107,28 @@ function editEmployee(employeeId) {
 
 function dismissEmployee(employeeId) {
 
+}
+
+// Применение фильтров
+function acceptFilters() {
+    const departmentSelect = document.getElementById('departmentFilter');
+    const positionSelect = document.getElementById('positionFilter');
+    const searchInput = document.getElementById('searchInput');
+    
+    const filteredEmployees = EMPLOYEES.filter(employee => {
+        const departmentCondition = departmentSelect.value === '' ? true : false;
+        const positionCondition = positionSelect.value === '' ? true : false;
+        let searchCondition = true;
+        
+        if (searchInput.value) {
+            const fullName = `${employee.last_name} ${employee.first_name} ${employee.patronymic}`.toLowerCase();
+            searchCondition = fullName.includes(searchInput.value.toLowerCase());
+        }
+
+        return (departmentCondition || employee.department == departmentSelect.value)
+            && (positionCondition || employee.position == positionSelect.value) 
+            && searchCondition
+    })
+
+    displayEmployees(filteredEmployees);
 }
