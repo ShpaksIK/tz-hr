@@ -7,6 +7,8 @@
     --color-element-hover: #2c81b9;
     --color-element-accent: #f0f7ff;
     --color-border: #dddddd;
+    --color-danger: #a53131;
+    --color-danger-hover: #802626;
 }
 
 * {
@@ -38,7 +40,7 @@ label {
 
 .container {
     width: 100%;
-    max-width: 1200px;
+    max-width: 1400px;
     margin-inline: auto;
 }
 
@@ -68,6 +70,17 @@ label {
     color: var(--color-element-hover);
 }
 
+.btn-danger {
+    background-color: inherit;
+    border: 1px solid var(--color-danger);
+    color: var(--color-danger);
+}
+
+.btn-danger:hover {
+    background-color: inherit;
+    border: 1px solid var(--color-danger-hover);
+    color: var(--color-danger-hover);
+}
 
 .header {
     margin-top: 20px;
@@ -127,6 +140,20 @@ th {
 
 tr:hover {
     background: #f8f9fa;
+}
+
+.table_actions {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.status-active {
+    color: green;
+}
+
+.status-fired {
+    color: var(--color-danger);
 }
 
 /* Модальное окно */

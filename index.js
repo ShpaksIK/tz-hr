@@ -11,12 +11,40 @@ app.use(cors());
 app.use(bodyParser.json());
 app.use(express.static('public'));
 
+app.get('/api/filters', (req, res) => {
+    const queryDepartments = 'SELECT name FROM Department ORDER BY name';
+    const queryPositions = 'SELECT name FROM Position ORDER BY name';
+
+    db.all(queryDepartments, [], (err, departments) => {
+        if (err) {
+            res.status(500).json({ error: err.message });
+            return;
+        }
+
+        db.all(queryPositions, [], (err, positions) => {
+            if (err) {
+                res.status(500).json({ error: err.message });
+                return;
+            }
+
+            res.json({
+                departments: departments.map(d => d.name),
+                positions: positions.map(p => p.name)
+            });
+        });
+    });
+})
+
 // Получить всех сотрудников
 app.get('/api/employees', (req, res) => {
     const query = `
-        SELECT *, 
+        SELECT first_name, last_name, patronymic, birth_date, passport_number,
+        passport_series, phone, email, address, salary, hire_date, is_active,
+        Position.name AS position, Department.name AS department,
             CASE WHEN is_active = 1 THEN 'Работает' ELSE 'Уволен' END AS status
-        FROM Employee`;
+        FROM Employee
+        JOIN Position ON Employee.id_position = Position.id
+        JOIN Department ON Position.id_department = Department.id`;
     
     db.all(query, (err, rows) => {
         if (err) {
@@ -31,10 +59,15 @@ app.get('/api/employees', (req, res) => {
 app.get('/api/employees/:id', (req, res) => {
     const { id } = req.params;
 
-    const query = `SELECT *, 
-        CASE WHEN is_active = 1 THEN 'Работает' ELSE 'Уволен' END AS status
+    const query = `
+        SELECT first_name, last_name, patronymic, birth_date, passport_number,
+        passport_series, phone, email, address, salary, hire_date, is_active,
+        Position.name AS position, Department.name AS department,
+            CASE WHEN is_active = 1 THEN 'Работает' ELSE 'Уволен' END AS status
         FROM Employee 
-        WHERE id = ?`;
+        JOIN Position ON Employee.id_position = Position.id
+        JOIN Department ON Position.id_department = Department.id 
+        WHERE Employee.id = ?`;
     
     db.get(query, [id], (err, row) => {
         if (err) {
