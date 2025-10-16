@@ -55,7 +55,7 @@ app.post('/api/employees', (req, res) => {
         last_name, first_name, patronymic, birth_date, passport_number, 
         passport_series, phone, email, address, salary, hire_date, position
     } = req.body;
-
+ 
     const query = `
         INSERT INTO Employee 
         (last_name, first_name, patronymic, birth_date, passport_number, passport_series, 

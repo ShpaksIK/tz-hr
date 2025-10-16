@@ -7,7 +7,106 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    test
+    <div class="container">
+        <header class="header">
+            <h1>Система кадрового учета</h1>
+        </header>
+
+        <div class="controls">
+            <div class="controls_filters">
+                <select id="departmentFilter">
+                    <option value="">Все должности</option>
+                </select>
+                <select id="departmentFilter">
+                    <option value="">Все отделы</option>
+                </select>
+                <input type="text" id="searchInput" placeholder="Поиск по ФИО...">
+                <button type="button" onclick="loadEmployees()" class="btn btn-secondary">Применить фильтры</button>
+            </div>
+            <button type="button" class="btn" onclick="switchEmployeeModal()">Добавить сотрудника</button>
+        </div>
+
+        <div class="table-container">
+            <table id="employeesTable">
+                <thead>
+                    <tr>
+                        <th>ФИО</th>
+                        <th>Дата рождения</th>
+                        <th>Паспорт</th>
+                        <th>Телефон</th>
+                        <th>Email</th>
+                        <th>Адрес</th>
+                        <th>Отдел</th>
+                        <th>Должность</th>
+                        <th>Зарплата</th>
+                        <th>Дата приема</th>
+                        <th>Статус</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody id="employeesTableBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="employeeModal" class="modal">
+        <div class="modal_content">
+            <span class="modal_close" onclick="switchEmployeeModal()">x</span>
+            <h2>Добавление сотрудника</h2>
+            <div class="modal_form">
+                <div class="modal_group">
+                    <label>Фамилия:</label>
+                    <input type="text" id="lastName" required>
+                </div>
+    
+                <div class="modal_group">
+                    <label>Имя:</label>
+                    <input type="text" id="firstName" required>
+                </div>
+    
+                <div class="modal_group">
+                    <label>Отчество:</label>
+                    <input type="text" id="patronymic" placeholder="При наличии">
+                </div>
+
+                <div class="modal_group">
+                    <label>Дата рождения:</label>
+                    <input type="date" id="birthDate" required>
+                </div>
+
+                <div class="modal_group">
+                    <label>Паспорт:</label>
+                    <div class="modal_group_mask">
+                        <input type="text" id="passport_series" placeholder="Серия" maxlength="4" required>
+                        <input type="text" id="passport_number" placeholder="Номер" maxlength="6" required>
+                    </div>
+                </div>
+
+                <div class="modal_group">
+                    <label>Контактная информация:</label>
+                    <div class="modal_group_mask">
+                        <input type="tel" id="phone" placeholder="Телефон" required>
+                        <input type="email" id="email" placeholder="Email" required>
+                    </div>
+                </div>
+
+                <div class="modal_group">
+                    <label>Адрес:</label>
+                    <input type="text" id="address" required>
+                </div>
+
+                <div class="modal_group">
+                    <label>Зарплата:</label>
+                    <input type="number" id="salary" required>
+                </div>
+
+                <button type="button" class="btn" onclick="">Добавить сотрудника</button>
+                <button type="button" class="btn btn-secondary" onclick="switchEmployeeModal()">Отмена</button>
+            </div>
+        </div>
+    </div>
+    
     <script src="script.js"></script>
 </body>
 </html>
